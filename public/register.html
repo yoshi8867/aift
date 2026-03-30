@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>회원가입</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="card">
+    <h1>회원가입</h1>
+    <p class="sub">계정을 만들어 게시판을 이용하세요.</p>
+
+    <div class="alert alert-error" id="error"></div>
+    <div class="alert alert-success" id="success"></div>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label>아이디</label>
+        <input type="text" id="username" placeholder="아이디를 입력하세요" required>
+      </div>
+      <div class="form-group">
+        <label>이메일</label>
+        <input type="email" id="email" placeholder="이메일을 입력하세요" required>
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" id="password" placeholder="비밀번호를 입력하세요" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">가입하기</button>
+    </form>
+
+    <p class="auth-link">이미 계정이 있으신가요? <a href="login.html">로그인</a></p>
+  </div>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const error = document.getElementById('error');
+  const success = document.getElementById('success');
+  error.style.display = 'none';
+  success.style.display = 'none';
+
+  const res = await fetch('/api/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: document.getElementById('username').value,
+      email: document.getElementById('email').value,
+      password: document.getElementById('password').value,
+    })
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    success.textContent = '가입 완료! 로그인 페이지로 이동합니다.';
+    success.style.display = 'block';
+    setTimeout(() => location.href = 'login.html', 1200);
+  } else {
+    error.textContent = data.message;
+    error.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

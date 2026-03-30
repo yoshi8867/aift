@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게시판</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">게시판</a>
+  <nav id="nav"></nav>
+</header>
+
+<div class="container">
+  <div class="list-header">
+    <h2>전체 글</h2>
+    <a href="write.html" class="btn btn-primary" id="writeBtn" style="display:none">글쓰기</a>
+  </div>
+
+  <div id="postList"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+let currentPage = 1;
+
+async function init() {
+  const me = await fetch('/api/me').then(r => r.json());
+  const nav = document.getElementById('nav');
+
+  if (me.loggedIn) {
+    document.getElementById('writeBtn').style.display = 'inline-block';
+    nav.innerHTML = `
+      <span id="header-username">${me.username}</span>
+      <button onclick="logout()">로그아웃</button>
+    `;
+  } else {
+    nav.innerHTML = `
+      <a href="login.html">로그인</a>
+      <a href="register.html" class="btn-primary btn">회원가입</a>
+    `;
+  }
+
+  loadPosts(1);
+}
+
+async function loadPosts(page) {
+  currentPage = page;
+  const data = await fetch(`/api/posts?page=${page}`).then(r => r.json());
+  const list = document.getElementById('postList');
+
+  if (data.posts.length === 0) {
+    list.innerHTML = '<p class="empty">아직 게시글이 없습니다. 첫 글을 작성해보세요!</p>';
+  } else {
+    list.innerHTML = `<div class="post-list">` +
+      data.posts.map(p => `
+        <a class="post-item" href="post.html?id=${p.id}">
+          <span class="post-title">${escHtml(p.title)}</span>
+          <span class="comment-count">댓글 ${p.comment_count}</span>
+          <span class="post-meta">${escHtml(p.username)} · ${formatDate(p.created_at)}</span>
+        </a>
+      `).join('') +
+    `</div>`;
+  }
+
+  renderPagination(data.totalPages);
+}
+
+function renderPagination(totalPages) {
+  const pg = document.getElementById('pagination');
+  if (totalPages <= 1) { pg.innerHTML = ''; return; }
+  let html = '';
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<button onclick="loadPosts(${i})" class="${i === currentPage ? 'active' : ''}">${i}</button>`;
+  }
+  pg.innerHTML = html;
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  location.reload();
+}
+
+function formatDate(str) {
+  return str ? str.slice(0, 10) : '';
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script>
+</body>
+</html>

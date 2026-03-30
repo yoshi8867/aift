@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게시판 프로젝트 진행상황</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #333; padding: 40px 20px; }
+    h1 { text-align: center; font-size: 1.8rem; margin-bottom: 8px; color: #1a1a2e; }
+    .subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 0.95rem; }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+    .stack-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .stack-card .icon { font-size: 2rem; margin-bottom: 8px; }
+    .stack-card .name { font-weight: 600; font-size: 1rem; }
+    .stack-card .desc { color: #888; font-size: 0.8rem; margin-top: 4px; }
+
+    .section-title {
+      max-width: 800px;
+      margin: 0 auto 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #444;
+      border-left: 4px solid #4f46e5;
+      padding-left: 12px;
+    }
+
+    .db-tables {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+    .db-table {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .db-table-header {
+      background: #4f46e5;
+      color: white;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .db-table-body { padding: 12px 16px; }
+    .db-field {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.85rem;
+    }
+    .db-field:last-child { border-bottom: none; }
+    .db-field .fname { color: #333; }
+    .db-field .ftype { color: #888; font-size: 0.78rem; background: #f5f5f5; padding: 2px 6px; border-radius: 4px; }
+    .pk { color: #f59e0b !important; font-weight: 600; }
+    .fk { color: #10b981 !important; }
+
+    .progress-list {
+      max-width: 800px;
+      margin: 0 auto 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .progress-item {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .status-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-done { background: #10b981; }
+    .status-progress { background: #f59e0b; animation: pulse 1.5s infinite; }
+    .status-todo { background: #d1d5db; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .progress-item .item-name { font-weight: 500; flex: 1; }
+    .progress-item .item-desc { color: #888; font-size: 0.82rem; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge-done { background: #d1fae5; color: #065f46; }
+    .badge-progress { background: #fef3c7; color: #92400e; }
+    .badge-todo { background: #f3f4f6; color: #6b7280; }
+
+    .overall {
+      max-width: 800px;
+      margin: 0 auto 20px;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .overall-label { font-size: 0.9rem; color: #666; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .progress-bar { background: #e5e7eb; border-radius: 999px; height: 12px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #7c3aed); border-radius: 999px; transition: width 0.5s ease; }
+
+    .file-list {
+      max-width: 800px;
+      margin: 0 auto 40px;
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.88rem;
+    }
+    .file-item:last-child { border-bottom: none; }
+    .file-icon { font-size: 1rem; }
+    .file-name { font-family: monospace; color: #4f46e5; font-size: 0.9rem; }
+    .file-desc { color: #888; font-size: 0.82rem; margin-left: auto; }
+
+    .updated { text-align: center; color: #aaa; font-size: 0.8rem; margin-top: 20px; }
+
+    .complete-banner {
+      max-width: 800px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+    }
+    .complete-banner h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .complete-banner p { font-size: 0.9rem; opacity: 0.85; }
+    .run-cmd {
+      display: inline-block;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: monospace;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+<h1>게시판 프로젝트</h1>
+<p class="subtitle">Node.js 간단 게시판 — 진행상황 트래커</p>
+
+<!-- 완료 배너 -->
+<div class="complete-banner">
+  <h2>✅ 구현 완료!</h2>
+  <p>서버를 실행하고 브라우저에서 확인하세요.</p>
+  <div class="run-cmd">node server.js</div>
+  <p style="margin-top:8px;font-size:0.82rem;opacity:0.7">→ http://localhost:3000</p>
+</div>
+
+<!-- 전체 진행률 -->
+<div class="overall">
+  <div class="overall-label">
+    <span>전체 진행률</span>
+    <span>10 / 10</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" style="width: 100%"></div>
+  </div>
+</div>
+
+<!-- 기술 스택 -->
+<div class="section-title">기술 스택</div>
+<div class="stack-grid">
+  <div class="stack-card">
+    <div class="icon">🟢</div>
+    <div class="name">Node.js + Express</div>
+    <div class="desc">백엔드 서버</div>
+  </div>
+  <div class="stack-card">
+    <div class="icon">🗄️</div>
+    <div class="name">SQLite</div>
+    <div class="desc">파일 기반 DB (better-sqlite3)</div>
+  </div>
+  <div class="stack-card">
+    <div class="icon">🔐</div>
+    <div class="name">bcrypt + session</div>
+    <div class="desc">인증/보안</div>
+  </div>
+  <div class="stack-card">
+    <div class="icon">🌐</div>
+    <div class="name">HTML/CSS/JS</div>
+    <div class="desc">순수 프론트엔드</div>
+  </div>
+</div>
+
+<!-- DB 설계 -->
+<div class="section-title">DB 설계</div>
+<div class="db-tables">
+  <div class="db-table">
+    <div class="db-table-header">users</div>
+    <div class="db-table-body">
+      <div class="db-field"><span class="fname pk">id</span><span class="ftype">INTEGER PK</span></div>
+      <div class="db-field"><span class="fname">username</span><span class="ftype">TEXT UNIQUE</span></div>
+      <div class="db-field"><span class="fname">password</span><span class="ftype">TEXT</span></div>
+      <div class="db-field"><span class="fname">email</span><span class="ftype">TEXT UNIQUE</span></div>
+      <div class="db-field"><span class="fname">created_at</span><span class="ftype">DATETIME</span></div>
+    </div>
+  </div>
+  <div class="db-table">
+    <div class="db-table-header">posts</div>
+    <div class="db-table-body">
+      <div class="db-field"><span class="fname pk">id</span><span class="ftype">INTEGER PK</span></div>
+      <div class="db-field"><span class="fname fk">user_id</span><span class="ftype">FK → users</span></div>
+      <div class="db-field"><span class="fname">title</span><span class="ftype">TEXT</span></div>
+      <div class="db-field"><span class="fname">content</span><span class="ftype">TEXT</span></div>
+      <div class="db-field"><span class="fname">created_at</span><span class="ftype">DATETIME</span></div>
+      <div class="db-field"><span class="fname">updated_at</span><span class="ftype">DATETIME</span></div>
+    </div>
+  </div>
+  <div class="db-table">
+    <div class="db-table-header">comments</div>
+    <div class="db-table-body">
+      <div class="db-field"><span class="fname pk">id</span><span class="ftype">INTEGER PK</span></div>
+      <div class="db-field"><span class="fname fk">post_id</span><span class="ftype">FK → posts</span></div>
+      <div class="db-field"><span class="fname fk">user_id</span><span class="ftype">FK → users</span></div>
+      <div class="db-field"><span class="fname">content</span><span class="ftype">TEXT</span></div>
+      <div class="db-field"><span class="fname">created_at</span><span class="ftype">DATETIME</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 파일 구조 -->
+<div class="section-title">생성된 파일</div>
+<div class="file-list">
+  <div class="file-item"><span class="file-icon">⚙️</span><span class="file-name">server.js</span><span class="file-desc">Express 서버 + 모든 API</span></div>
+  <div class="file-item"><span class="file-icon">🗄️</span><span class="file-name">database.js</span><span class="file-desc">SQLite 연결 & 테이블 초기화</span></div>
+  <div class="file-item"><span class="file-icon">🌐</span><span class="file-name">public/index.html</span><span class="file-desc">게시글 목록 (페이지네이션)</span></div>
+  <div class="file-item"><span class="file-icon">🌐</span><span class="file-name">public/post.html</span><span class="file-desc">게시글 상세 + 댓글</span></div>
+  <div class="file-item"><span class="file-icon">🌐</span><span class="file-name">public/write.html</span><span class="file-desc">글쓰기 / 수정</span></div>
+  <div class="file-item"><span class="file-icon">🌐</span><span class="file-name">public/login.html</span><span class="file-desc">로그인</span></div>
+  <div class="file-item"><span class="file-icon">🌐</span><span class="file-name">public/register.html</span><span class="file-desc">회원가입</span></div>
+  <div class="file-item"><span class="file-icon">🎨</span><span class="file-name">public/style.css</span><span class="file-desc">공통 스타일</span></div>
+</div>
+
+<!-- 작업 목록 -->
+<div class="section-title">작업 목록</div>
+<div class="progress-list">
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">기술 스택 & DB 설계</div><div class="item-desc">스택 선정, 테이블 설계, 진행상황 페이지 생성</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">프로젝트 초기화</div><div class="item-desc">npm init, express / better-sqlite3 / bcrypt / express-session 설치</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">DB 초기화 (database.js)</div><div class="item-desc">SQLite 연결, users / posts / comments 테이블 생성</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">회원가입 / 로그인 API</div><div class="item-desc">POST /api/register, POST /api/login, POST /api/logout, GET /api/me</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">게시글 CRUD API</div><div class="item-desc">GET/POST /api/posts, GET/PUT/DELETE /api/posts/:id</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">댓글 CRUD API</div><div class="item-desc">GET/POST /api/posts/:id/comments, DELETE /api/comments/:id</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">register.html / login.html</div><div class="item-desc">회원가입, 로그인 페이지</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">index.html — 게시글 목록</div><div class="item-desc">게시글 리스트, 페이지네이션, 로그아웃</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">post.html — 게시글 상세</div><div class="item-desc">내용 보기, 수정/삭제, 댓글 목록 & 작성/삭제</div></div><span class="badge badge-done">완료</span></div>
+  <div class="progress-item"><div class="status-dot status-done"></div><div><div class="item-name">write.html — 글쓰기/수정</div><div class="item-desc">제목/내용 입력, 수정 모드 지원 (?id= 파라미터)</div></div><span class="badge badge-done">완료</span></div>
+</div>
+
+<p class="updated">마지막 업데이트: 2026-03-30 — 전체 구현 완료</p>
+
+</body>
+</html>
